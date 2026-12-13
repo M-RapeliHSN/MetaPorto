@@ -1619,16 +1619,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      currentNormX += (targetNormX - currentNormX) * 0.06;
-      currentNormY += (targetNormY - currentNormY) * 0.06;
+      const dx = targetNormX - currentNormX;
+      const dy = targetNormY - currentNormY;
 
-      if (bgMedia) {
-        bgMedia.style.setProperty('--bg-px', `${(-currentNormX * 14).toFixed(2)}px`);
-        bgMedia.style.setProperty('--bg-py', `${(-currentNormY * 10).toFixed(2)}px`);
-      }
-      if (menuStackEl) {
-        menuStackEl.style.setProperty('--menu-ry', `${(currentNormX * 4.5).toFixed(2)}deg`);
-        menuStackEl.style.setProperty('--menu-rx', `${(-currentNormY * 3.0).toFixed(2)}deg`);
+      if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005) {
+        currentNormX += dx * 0.06;
+        currentNormY += dy * 0.06;
+
+        if (bgMedia) {
+          bgMedia.style.setProperty('--bg-px', `${(-currentNormX * 14).toFixed(2)}px`);
+          bgMedia.style.setProperty('--bg-py', `${(-currentNormY * 10).toFixed(2)}px`);
+        }
+        if (menuStackEl) {
+          menuStackEl.style.setProperty('--menu-ry', `${(currentNormX * 3.2).toFixed(2)}deg`);
+          menuStackEl.style.setProperty('--menu-rx', `${(-currentNormY * 2.2).toFixed(2)}deg`);
+        }
       }
 
       raf3D = requestAnimationFrame(renderParallaxLoop);
