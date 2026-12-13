@@ -48,8 +48,9 @@ body {
   z-index: 0;
   pointer-events: none;
   transition: opacity 160ms ease;
-  transform: translateZ(0);
+  transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1.04);
   backface-visibility: hidden;
+  will-change: transform;
 }
 
 .bg-overlay {
@@ -363,6 +364,7 @@ body {
   height: 100%;
   position: relative;
   z-index: 5;
+  perspective: 1200px;
 }
 
 .menu-stack {
@@ -373,6 +375,15 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--menu-rx, 0deg)) rotateY(var(--menu-ry, 0deg));
+  will-change: transform;
+}
+
+@media (max-width: 768px) {
+  .bg-media {
+    transform: translateZ(0) !important;
+  }
 }
 
 /* Base Menu Item */
@@ -562,19 +573,19 @@ body {
 .menu-item[data-page="skill"] .m-word { font-size: clamp(3.2rem, 6.5vw, 5.2rem); }
 
 .menu-item[data-page="item"] { --item-color: #2e7d32; transform: rotate(-3deg) skewX(-8deg) translate(30px, 0); }
-.menu-item[data-page="item"] .m-word { font-size: clamp(3.4rem, 7.0vw, 5.8rem); }
+.menu-item[data-page="item"] .m-word { font-size: clamp(3.4rem, 7.0vw, 5.6rem); }
 
 .menu-item[data-page="equipment"] { --item-color: #d32f2f; transform: rotate(-6deg) skewX(-12deg) translate(-10px, 0); }
-.menu-item[data-page="equipment"] .m-word { font-size: clamp(3.8rem, 8.0vw, 6.8rem); }
+.menu-item[data-page="equipment"] .m-word { font-size: clamp(3.4rem, 7.0vw, 5.8rem); }
 
 .menu-item[data-page="party"] { --item-color: #b71c1c; transform: rotate(-4deg) skewX(-8deg) translate(20px, 0); }
-.menu-item[data-page="party"] .m-word { font-size: clamp(3.3rem, 6.6vw, 5.4rem); }
+.menu-item[data-page="party"] .m-word { font-size: clamp(3.2rem, 6.4vw, 5.2rem); }
 
 .menu-item[data-page="follower"] { --item-color: #ef6c00; transform: rotate(-5deg) skewX(-10deg) translate(-5px, 0); }
-.menu-item[data-page="follower"] .m-word { font-size: clamp(3.8rem, 7.8vw, 6.4rem); }
+.menu-item[data-page="follower"] .m-word { font-size: clamp(3.6rem, 7.4vw, 6.0rem); }
 
 .menu-item[data-page="quest"] { --item-color: #fbc02d; transform: rotate(-3deg) skewX(-8deg) translate(25px, 0); }
-.menu-item[data-page="quest"] .m-word { font-size: clamp(3.0rem, 5.8vw, 4.8rem); }
+.menu-item[data-page="quest"] .m-word { font-size: clamp(2.8rem, 5.4vw, 4.5rem); }
 
 .menu-item[data-page="calendar"] { --item-color: #7cb342; transform: rotate(-5deg) skewX(-10deg) translate(5px, 0); }
 .menu-item[data-page="calendar"] .m-word { font-size: clamp(3.2rem, 6.2vw, 5.2rem); }
@@ -3484,277 +3495,6 @@ body {
     padding-bottom: 20px;
   }
   .menu-stack::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* =============================================================
-   PROTAGONIST QUICK DOSSIER (MAIN MENU FAST-PASS HUD)
-   ============================================================= */
-.protagonist-dossier {
-  position: absolute;
-  right: 5vw;
-  bottom: 6vh;
-  width: 440px;
-  max-width: 90vw;
-  background: rgba(10, 10, 10, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-left: 4px solid #d32f2f;
-  padding: 1.4rem 1.6rem;
-  z-index: 8;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
-  animation: fadeInDossier 500ms ease forwards;
-}
-
-@keyframes fadeInDossier {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.dossier-top-badge {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-title);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  margin-bottom: 0.5rem;
-}
-
-.dossier-prefix {
-  color: #fbc02d;
-  font-weight: 800;
-}
-
-.dossier-status-pulse {
-  color: #00e676;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-}
-
-.dossier-name {
-  font-family: var(--font-title);
-  font-size: 1.35rem;
-  font-weight: 900;
-  color: #ffffff;
-  letter-spacing: 0.04em;
-  margin: 0 0 0.25rem 0;
-  line-height: 1.2;
-}
-
-.dossier-subtitle {
-  font-family: var(--font-title);
-  font-size: 0.76rem;
-  color: #d32f2f;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.75rem;
-  text-transform: uppercase;
-}
-
-.dossier-mission {
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.8);
-  margin: 0 0 0.85rem 0;
-}
-
-.dossier-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-bottom: 1.1rem;
-}
-
-.d-tag {
-  font-size: 0.68rem;
-  padding: 2px 7px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.85);
-  font-family: var(--font-title);
-  letter-spacing: 0.04em;
-}
-
-.d-tag.primary {
-  background: rgba(211, 47, 47, 0.2);
-  border-color: #d32f2f;
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.dossier-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.dossier-action-btn {
-  flex: 1;
-  background: #d32f2f;
-  border: 1px solid #ff5252;
-  color: #ffffff;
-  font-family: var(--font-title);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 8px 10px;
-  cursor: pointer;
-  transition: all 160ms ease;
-  text-align: center;
-}
-
-.dossier-action-btn:hover {
-  background: #ff1744;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(211, 47, 47, 0.5);
-}
-
-.dossier-action-btn.secondary {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-}
-
-.dossier-action-btn.secondary:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: #ffffff;
-}
-
-.btn-d-short {
-  display: none;
-}
-
-.btn-d-full {
-  display: inline;
-}
-
-/* Responsive Protagonist Quick Dossier (Tablet 769px - 960px) */
-@media (min-width: 769px) and (max-width: 960px) {
-  .protagonist-dossier {
-    display: block;
-    width: 360px;
-    right: 3vw;
-    bottom: 4vh;
-    padding: 1.1rem 1.3rem;
-  }
-
-  .dossier-name {
-    font-size: 1.18rem;
-  }
-
-  .dossier-mission {
-    font-size: 0.78rem;
-    line-height: 1.45;
-  }
-}
-
-/* Mobile Top RPG Leader HUD (<= 768px) */
-@media (max-width: 768px) {
-  .protagonist-dossier {
-    display: block !important;
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    right: clamp(74px, 20vw, 92px); /* Clears .command-badge on top right */
-    bottom: auto;
-    width: auto;
-    max-width: none;
-    background: rgba(8, 10, 14, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-left: 3.5px solid #d32f2f;
-    padding: 8px 12px 9px;
-    z-index: 14; /* Above kinetic wheel, below command-badge (15) and content-screen (20) */
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9);
-    clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
-    transform: skewX(-2deg);
-    animation: fadeInDossierMobile 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes fadeInDossierMobile {
-    from { opacity: 0; transform: translateY(-10px) skewX(-2deg); }
-    to { opacity: 1; transform: translateY(0) skewX(-2deg); }
-  }
-
-  .dossier-top-badge {
-    font-size: 0.6rem;
-    margin-bottom: 2px;
-    letter-spacing: 0.08em;
-  }
-
-  .dossier-prefix {
-    color: #fbc02d;
-    font-weight: 800;
-  }
-
-  .dossier-status-pulse {
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-  }
-
-  .dossier-name {
-    font-size: clamp(0.92rem, 3.6vw, 1.15rem);
-    letter-spacing: 0.04em;
-    line-height: 1.15;
-    margin-bottom: 2px;
-  }
-
-  .dossier-subtitle {
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-    margin-bottom: 6px;
-    line-height: 1.2;
-    color: #d32f2f;
-  }
-
-  /* Hide mission paragraph on mobile to maintain sleek HUD profile */
-  .dossier-mission {
-    display: none;
-  }
-
-  /* Compact stack badges */
-  .dossier-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 7px;
-  }
-
-  .d-tag {
-    font-size: 0.56rem;
-    padding: 2px 6px;
-  }
-
-  /* Only display the 2 primary badges to maintain single-row elegance on mobile */
-  .d-tag:nth-child(n+3) {
-    display: none;
-  }
-
-  .dossier-actions {
-    display: flex;
-    gap: 6px;
-  }
-
-  .dossier-action-btn {
-    font-size: clamp(0.55rem, 2.1vw, 0.62rem);
-    padding: 6px 4px;
-    letter-spacing: 0.03em;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-@media (max-width: 480px) {
-  .btn-d-short {
-    display: inline;
-  }
-
-  .btn-d-full {
     display: none;
   }
 }

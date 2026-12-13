@@ -694,6 +694,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (commandBadge) commandBadge.style.display = '';
       currentPage = null;
 
+      if (window.__resume3DExperience) {
+        window.__resume3DExperience();
+      }
+
       if (window.innerWidth <= 768 && window.__updateMobileFocus) {
         setTimeout(() => {
           window.__updateMobileFocus(false);
@@ -1137,6 +1141,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const calDInst = document.getElementById('calDInst');
   const calDDesc = document.getElementById('calDDesc');
   const calDComp = document.getElementById('calDComp');
+  const calDStatus = document.getElementById('calDStatus');
 
   const calMilestonesData = [
     {
@@ -1144,8 +1149,9 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'WORK EXPERIENCE / PKL',
       title: 'BACKEND DEVELOPER INTERN',
       inst: 'Politeknik Wilmar Bisnis Indonesia • Periode 22 Juli 2026 — 22 Oktober 2026',
-      desc: 'Praktik Kerja Lapangan (PKL) resmi di Politeknik Wilmar Bisnis Indonesia (WBI). Bertanggung jawab penuh dalam perancangan skema dan normalisasi basis data relasional MySQL, perancangan logika bisnis backend dengan framework Laravel & PHP, serta implementasi sistem manajemen aset kampus (Inventaris WBI) dan portal donasi perpustakaan digital (WilmarBooks).',
-      comp: ['Backend Engineering', 'PHP 8.3 & Laravel 13.x', 'MySQL Relational Schema', 'REST API Architecture', 'Role & Auth Security']
+      desc: 'Praktik Kerja Lapangan (PKL) resmi di Politeknik Wilmar Bisnis Indonesia (WBI). Bertanggung jawab dalam perancangan skema dan normalisasi basis data relasional MySQL, perancangan logika bisnis backend dengan framework Laravel & PHP, serta pengembangan portal donasi perpustakaan digital (WilmarBooks), platform manajemen kebun cerdas real-time (Grow-a-Garden), dan sistem inventaris aset kampus (Inventaris WBI).',
+      comp: ['Backend Engineering', 'PHP 8.3 & Laravel 13.x', 'MySQL Relational Schema', 'Reverb WebSockets', 'Role & Auth Security'],
+      status: 'STATUS: COMPLETED (22 JUL — 22 OKT 2026)'
     },
     {
       year: '2024',
@@ -1153,7 +1159,8 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'REKAYASA PERANGKAT LUNAK (RPL)',
       inst: 'SMK Telkom 1 Medan • Periode 2024 — 2027 (Estimasi Lulus: Mei 2027)',
       desc: 'Menempuh pendidikan vokasi kejuruan Rekayasa Perangkat Lunak (RPL) di SMK Telkom 1 Medan dengan perkiraan kelulusan Mei 2027. Mendalami rekayasa sistem backend berbasis PHP & Laravel, relasional basis data MySQL, unit & functional testing otomatis, dan siap ditempatkan pada magang industri lanjutan atau posisi junior developer.',
-      comp: ['Rekayasa Perangkat Lunak', 'PHP & Laravel', 'MySQL Database', 'REST API', 'Git & GitHub']
+      comp: ['Rekayasa Perangkat Lunak', 'PHP & Laravel', 'MySQL Database', 'REST API', 'Git & GitHub'],
+      status: 'STATUS: ACTIVE STUDENT (GRADUATION MEI 2027)'
     }
   ];
 
@@ -1174,6 +1181,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (calDTitle) calDTitle.textContent = m.title;
       if (calDInst) calDInst.textContent = m.inst;
       if (calDDesc) calDDesc.textContent = m.desc;
+      if (calDStatus && m.status) calDStatus.textContent = m.status;
       if (calDComp) {
         calDComp.innerHTML = m.comp.map(c => `<span>${c}</span>`).join('');
       }
@@ -1586,23 +1594,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initEditorialCollage();
 
-  // Protagonist Dossier Quick-Pass Buttons
-  const dossierExploreBtn = document.querySelector('[data-action="explore-projects"]');
-  if (dossierExploreBtn) {
-    dossierExploreBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const itemMenu = document.querySelector('.menu-item[data-page="item"]');
-      if (itemMenu) itemMenu.click();
-    });
-  }
-  const dossierContactBtn = document.querySelector('[data-action="contact-direct"]');
-  if (dossierContactBtn) {
-    dossierContactBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const followerMenu = document.querySelector('.menu-item[data-page="follower"]');
-      if (followerMenu) followerMenu.click();
-    });
-  }
+  // ==================== INTERACTIVE 3D CAMERA & MENU PARALLAX ====================
+  (function init3DParallax() {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const menuStackEl = document.querySelector('.menu-stack');
+
+    let targetNormX = 0;
+    let targetNormY = 0;
+    let currentNormX = 0;
+    let currentNormY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      if (window.innerWidth <= 768 || currentPage !== null || document.hidden) return;
+      targetNormX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetNormY = (e.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+
+    let raf3D = null;
+    function renderParallaxLoop() {
+      if (document.hidden || currentPage !== null || window.innerWidth <= 768) {
+        raf3D = null;
+        return;
+      }
+
+      currentNormX += (targetNormX - currentNormX) * 0.06;
+      currentNormY += (targetNormY - currentNormY) * 0.06;
+
+      if (bgMedia) {
+        bgMedia.style.setProperty('--bg-px', `${(-currentNormX * 14).toFixed(2)}px`);
+        bgMedia.style.setProperty('--bg-py', `${(-currentNormY * 10).toFixed(2)}px`);
+      }
+      if (menuStackEl) {
+        menuStackEl.style.setProperty('--menu-ry', `${(currentNormX * 4.5).toFixed(2)}deg`);
+        menuStackEl.style.setProperty('--menu-rx', `${(-currentNormY * 3.0).toFixed(2)}deg`);
+      }
+
+      raf3D = requestAnimationFrame(renderParallaxLoop);
+    }
+
+    function checkAndStart3D() {
+      if (!raf3D && !document.hidden && currentPage === null && window.innerWidth > 768) {
+        renderParallaxLoop();
+      }
+    }
+
+    window.__resume3DExperience = checkAndStart3D;
+    document.addEventListener('visibilitychange', checkAndStart3D);
+    window.addEventListener('resize', checkAndStart3D);
+
+    checkAndStart3D();
+  })();
 
 });
 
